@@ -6,6 +6,7 @@
 <title>Compound interest calculator</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<script>if (location.protocol === "file:") document.querySelectorAll('link[href="icon.png"]').forEach(l => l.href = "icons/compound_calculator.png");</script>
 <style>
   :root {
     color-scheme: light dark;
@@ -79,6 +80,15 @@
   .hint { color: var(--muted); font-size: 13px; margin-top: 3px; }
   .hint:empty { display: none; }
   .hint.warn { color: var(--warn); font-weight: 600; }
+  .tips { margin-top: 4px; font-size: 13px; }
+  .tips summary { width: fit-content; color: var(--group-text); cursor: pointer; }
+  .tips summary:hover { text-decoration: underline; }
+  .tips[open] { background: var(--tint); border-radius: 8px; padding: 8px 10px; }
+  .tips ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .tips li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .tips li b { white-space: nowrap; }
+  .tips p { margin: 8px 0 0; }
+  .card > .table-wrap + .hint, .chart + .hint { margin-top: 8px; }
   .reset { font: inherit; width: 100%; color: var(--muted); background: none; cursor: pointer;
            border: 1px solid var(--axis); border-radius: 8px; padding: 7px; }
   .reset:hover { color: var(--text); border-color: var(--s1); }
@@ -158,6 +168,8 @@
   /* iPhones zoom in on fields with text smaller than 16px. */
   @media (max-width: 1000px), (pointer: coarse) {
     input, select { font-size: 16px; }
+    /* A finger-sized target without spreading the form out as much. */
+    .tips summary { padding: 12px 12px 12px 0; margin: -8px 0 -6px; }
   }
 </style>
 </head>
@@ -165,7 +177,7 @@
 <header>
   <div class="wrap">
     <h1>Compound interest calculator</h1>
-    <p>See how your money can grow, or work out what it takes to reach a goal.</p>
+    <p>See how your money can grow when returns earn returns of their own, or work out what it takes to reach a goal.</p>
   </div>
 </header>
 
@@ -189,6 +201,7 @@
           <label for="start">Starting amount</label>
           <div class="unit"><span>€</span><input id="start" inputmode="decimal" value="0"></div>
           <div class="hint" id="start-hint"></div>
+          <details class="tips"><summary>Examples and tips</summary><p>Count what you have already set aside for this goal: ETFs, shares or bonds.</p><p>Keep your emergency fund out of it. Money you may need next month should not count on growing for decades.</p></details>
         </div>
         <div data-for="final rate years">
           <label for="deposit">Savings amount</label>
@@ -200,6 +213,7 @@
             </select>
           </div>
           <div class="hint" id="deposit-hint"></div>
+          <details class="tips"><summary>Examples and tips</summary><p>Starting early counts for a lot. At 6.5% a year, €250 a month grows to:</p><ul><li><span>After 25 years</span><b>≈ €182&nbsp;000</b></li><li><span>After 35 years</span><b>≈ €383&nbsp;000</b></li></ul><p>Ten more years means €30&nbsp;000 more put in, and about €200&nbsp;000 more at the end.</p></details>
         </div>
         <div data-for="savings">
           <label for="frequency2">Save every</label>
@@ -208,6 +222,7 @@
             <option value="yearly">year</option>
           </select>
           <div class="hint">Deposits are made at the end of each period.</div>
+          <details class="tips"><summary>Examples and tips</summary><p>Monthly saving puts money to work sooner than one deposit at the end of the year.</p></details>
         </div>
       </fieldset>
 
@@ -224,15 +239,19 @@
           </div>
           <div class="hint" id="target-hint"></div>
           <div class="hint" id="basis-hint"></div>
+          <details class="tips"><summary>Examples and tips</summary><p>Aiming to stop working? A common rule of thumb is 25 times your yearly spending, which is the “4% rule”:</p><ul><li><span>Spending €2&nbsp;000 a month</span><b>€600&nbsp;000</b></li><li><span>Spending €3&nbsp;000 a month</span><b>€900&nbsp;000</b></li><li><span>Spending €4&nbsp;000 a month</span><b>€1&nbsp;200&nbsp;000</b></li></ul><p>Think of these in today’s money. The FIRE calculator tests how likely such a sum is to last.</p></details>
         </div>
         <div data-for="final years savings">
           <label for="rate">Yearly interest rate / Portfolio ROI</label>
           <div class="unit"><input id="rate" inputmode="decimal" value="6.5"><span>%</span></div>
+          <div class="hint">The average yearly return, before inflation and costs.</div>
+          <details class="tips"><summary>Examples and tips</summary><ul><li><span>Global shares</span><b>6.5–7%</b></li><li><span>60% shares, 40% bonds</span><b>≈ 5.5%</b></li><li><span>Euro government bonds</span><b>≈ 4%</b></li><li><span>Euro savings</span><b>≈ 2.5%</b></li></ul><p>These are expectations in euros, not promises. This calculator grows your money in a smooth line; real markets do not, and shares can fall by half.</p></details>
         </div>
         <div data-for="final rate savings">
           <label for="years">Number of years</label>
           <div class="unit"><input id="years" inputmode="decimal" value="35"><span>years</span></div>
           <div class="hint" id="years-hint"></div>
+          <details class="tips"><summary>Examples and tips</summary><ul><li><span>Newborn until age 18</span><b>18 years</b></li><li><span>Age 30 until 65</span><b>35 years</b></li><li><span>Age 25 until 67</span><b>42 years</b></li></ul><p>Compounding is slow at first and fast later: the last years usually add the most.</p></details>
         </div>
         <div>
           <label for="compounding">Compounding</label>
@@ -241,6 +260,8 @@
             <option value="monthly">Monthly</option>
             <option value="continuous">Continuously</option>
           </select>
+          <div class="hint">How often interest is added and starts earning too.</div>
+          <details class="tips"><summary>Examples and tips</summary><p>€10&nbsp;000 at 6.5% for 30 years becomes:</p><ul><li><span>Annually</span><b>≈ €66&nbsp;100</b></li><li><span>Monthly</span><b>≈ €69&nbsp;900</b></li><li><span>Continuously</span><b>≈ €70&nbsp;300</b></li></ul><p>Compounding over shorter periods means the yearly rate is split up and added more often. Monthly adds a twelfth of 6.5% each month, so each addition starts earning sooner and a year adds up to about 6.7%. Continuously is the limit: interest is added at every moment.</p></details>
         </div>
       </fieldset>
 
@@ -249,16 +270,19 @@
         <div>
           <label for="costs">Yearly costs</label>
           <div class="unit"><input id="costs" inputmode="decimal" value="0"><span>%</span></div>
-          <div class="hint" id="costs-hint">For example a fund's TER.</div>
+          <div class="hint" id="costs-hint">Fund fees (TER) plus what your broker or bank charges each year.</div>
+          <details class="tips"><summary>Examples and tips</summary><ul><li><span>World index ETF</span><b>≈ 0.1–0.2%</b></li><li><span>Actively managed fund</span><b>often 1% or more</b></li></ul><p>Small fees compound too. With €250 a month at 6.5% for 35 years, costs of 0.2% a year add up to about €17&nbsp;000 and costs of 1.5% to about €112&nbsp;000. This counts the fees and the growth you miss on them.</p></details>
         </div>
         <div>
           <label for="inflation">Yearly inflation</label>
           <div class="unit"><input id="inflation" inputmode="decimal" value="0"><span>%</span></div>
           <div class="hint" id="inflation-hint">Shows results in today's money too.</div>
+          <details class="tips"><summary>Examples and tips</summary><ul><li><span>Target of the European Central Bank</span><b>2%</b></li><li><span>Euro area average, 1999–2025</span><b>2.1%</b></li><li><span>Worst year, 2022</span><b>8.4%</b></li></ul><p>At 2% a year, €1&nbsp;000&nbsp;000 in 35 years buys about what €500&nbsp;000 buys today.</p></details>
         </div>
       </fieldset>
 
       <button type="button" class="reset" id="reset-button">Reset to example values</button>
+      <div class="hint">Examples are rough guides for European investors, from late 2026. Taxes are not included. They are not advice.</div>
     </form>
 
     <section class="card presets">
@@ -287,11 +311,13 @@
         <h2>Growth over time</h2>
         <div class="legend" id="legend"></div>
         <div class="chart" id="chart"></div>
+        <div class="hint">The gap between your balance and the money you put in is what your money earned. Watch how it tends to widen over time.</div>
       </section>
 
       <section class="card" id="table-card">
         <h2>Year by year</h2>
         <div class="table-wrap"><table id="table"></table></div>
+        <div class="hint">Assumes the same return every year. Real returns vary, so treat each row as a guide, not a forecast.</div>
       </section>
     </div>
   </div>
@@ -450,6 +476,10 @@ if (typeof module !== 'undefined') module.exports = Calc;
     (input.closest('.pair') || input.closest('.unit')).after(line);
     input.setAttribute('aria-describedby', ($(id + '-hint') ? id + '-hint ' : '') + line.id);
   }
+
+  // The fold-outs share one visible title, so name the field for screen readers.
+  for (const tips of document.querySelectorAll('.tips'))
+    tips.firstElementChild.setAttribute('aria-label', 'Examples and tips: ' + tips.parentElement.querySelector('label').textContent);
 
   const visible = id => !$(id).closest('[data-for]') || $(id).closest('[data-for]').dataset.for.split(' ').includes(mode);
 
