@@ -393,7 +393,16 @@ const Calc = (() => {
     return Number(t);
   }
 
-  return { grossFactor, nominalRate, simulate, finalAmount, solveFactor, solveMonths, solveDeposit, parseNumber };
+  // For euro amounts: a separator followed by groups of three digits marks thousands,
+  // so 3.000, 3,000 and 3.000,50 all work.
+  function parseAmount(text) {
+    const t = String(text).replace(/\s/g, '');
+    if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.'));
+    if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t)) return Number(t.replace(/,/g, ''));
+    return parseNumber(t);
+  }
+
+  return { grossFactor, nominalRate, simulate, finalAmount, solveFactor, solveMonths, solveDeposit, parseNumber, parseAmount };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
 </script>
@@ -453,14 +462,15 @@ if (typeof module !== 'undefined') module.exports = Calc;
       $(id + '-error').textContent = '';
       if (!visible(id)) continue;
       const optional = id === 'costs' || id === 'inflation';
-      const n = optional && input.value.trim() === '' ? 0 : Calc.parseNumber(input.value);
+      const n = optional && input.value.trim() === '' ? 0 : (moneyFields.includes(id) ? Calc.parseAmount : Calc.parseNumber)(input.value);
+      const howTo = moneyFields.includes(id) ? 'enter an amount, such as 3000 or 3.000,50.' : 'enter a number, using . or , only as the decimal point.';
       if (Number.isNaN(n) || n < min || n > max) {
         const range = `between ${limit(id, min)} and ${limit(id, max)}.`;
         input.classList.add('bad');
         input.setAttribute('aria-invalid', 'true');
-        $(id + '-error').textContent = Number.isNaN(n) ? 'Enter a number, using . or , only as the decimal point.' : 'Must be ' + range;
+        $(id + '-error').textContent = Number.isNaN(n) ? howTo[0].toUpperCase() + howTo.slice(1) : 'Must be ' + range;
         errors.push(Number.isNaN(n)
-          ? `${label}: enter a number, using . or , only as the decimal point.`
+          ? `${label}: ${howTo}`
           : `${label} must be ${range}`);
       }
       v[id] = n;
@@ -470,13 +480,8 @@ if (typeof module !== 'undefined') module.exports = Calc;
 
   function updateHints(v) {
     for (const id of moneyFields) {
-      const text = $(id).value.trim(), n = Calc.parseNumber(text), hint = $(id + '-hint');
-      // 1.000 is one, but is often meant as one thousand.
-      const doubtful = /^[1-9]\d{0,2}\.\d{3}$/.test(text);
-      hint.classList.toggle('warn', doubtful);
-      hint.textContent = Number.isNaN(n) || $(id).classList.contains('bad') ? ''
-        : doubtful ? `Read as ${money(n)}. If you mean €${group(text.replace('.', ''))}, type ${text.replace('.', '')}.`
-        : '= ' + money(n);
+      const n = Calc.parseAmount($(id).value), hint = $(id + '-hint');
+      hint.textContent = Number.isNaN(n) || $(id).classList.contains('bad') ? '' : '= ' + money(n);
     }
     $('basis-hint').textContent = $('basis').value === 'today' && v.inflation === 0
       ? 'Enter a yearly inflation below, otherwise both choices give the same result.' : '';
@@ -715,7 +720,7 @@ if (typeof module !== 'undefined') module.exports = Calc;
   $('form').addEventListener('input', event => {
     const el = event.target;
     // Show a typed comma as a point, keeping the cursor where it was.
-    if (el.tagName === 'INPUT' && el.value.includes(',')) {
+    if (!moneyFields.includes(el.id) && el.tagName === 'INPUT' && el.value.includes(',')) {
       const at = el.selectionStart;
       el.value = el.value.replace(/,/g, '.');
       el.setSelectionRange(at, at);
