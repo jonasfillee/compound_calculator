@@ -47,6 +47,8 @@
 
   /* Small screens only: keeps the result in view while the inputs are being changed. */
   .result-bar { display: none; }
+  /* Small screens only: folds the inputs away. */
+  .form-toggle { display: none; }
 
   .layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 18px; align-items: start; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
@@ -164,6 +166,15 @@
     .result-bar.failed { border-color: var(--error); }
     .result-bar.failed b { color: var(--error); }
     .result-bar.away { visibility: hidden; }
+    .form-toggle { display: flex; align-items: center; gap: 10px; width: 100%; margin: -8px 0 4px; padding: 8px 0;
+                   font: inherit; font-weight: 600; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
+    .form-toggle::before { content: ""; border: 6px solid transparent; border-top: 9px solid var(--s1);
+                           border-bottom: 0; transition: transform .15s; }
+    .form-toggle[aria-expanded="false"] { margin-bottom: -8px; }
+    .form-toggle[aria-expanded="false"]::before { transform: rotate(-90deg); }
+    .form-toggle[aria-expanded="false"] ~ * { display: none; }
+    /* With the inputs folded the results are right below, so the summary bar would only leave a gap. */
+    main:has(.form-toggle[aria-expanded="false"]) .result-bar { display: none; }
   }
   /* iPhones zoom in on fields with text smaller than 16px. */
   @media (max-width: 1000px), (pointer: coarse) {
@@ -195,6 +206,7 @@
   <div class="layout" role="tabpanel" id="panel">
     <div class="side">
     <form class="card" id="form" autocomplete="off" onsubmit="return false">
+      <button type="button" class="form-toggle" id="form-toggle" aria-expanded="true">Inputs</button>
       <fieldset style="--group: var(--s1); --group-text: var(--s1-text)">
         <legend>Your money</legend>
         <div data-for="final rate years savings">
@@ -761,6 +773,11 @@ if (typeof module !== 'undefined') module.exports = Calc;
   new IntersectionObserver(([entry]) => {
     $('result-bar').classList.toggle('away', entry.isIntersecting || entry.boundingClientRect.top < 0);
   }, { rootMargin: '0px 0px -50% 0px' }).observe(document.querySelector('.hero'));
+
+  $('form-toggle').onclick = event => {
+    const button = event.currentTarget;
+    button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true');
+  };
 
   $('form').addEventListener('input', event => {
     const el = event.target;
